@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="NCM Calc Pro">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>NCM Calc Pro v2.3</title>
+  <title>NCM Calc Pro v2.4</title>
   <style>
     :root {
       --navy: #15283d;
@@ -66,13 +66,35 @@
     h1 { font-size: 19px; margin: 0; line-height: 1.2; }
     small, .muted { color: var(--muted); }
     .version-badge {
+      border: 0;
       font-size: 11px;
       font-weight: 700;
       color: var(--navy);
       background: #e2eaf4;
-      padding: 4px 8px;
+      padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .version-badge:hover { background: #d2dfee; }
+    .changelog-list {
+      margin: 10px 0 14px;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #24384e;
+    }
+    .changelog-list li { margin-bottom: 7px; }
+    .changelog-list li:last-child { margin-bottom: 0; }
+    .changelog-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e9eef4;
     }
 
     nav {
@@ -332,7 +354,18 @@
     .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
     .mass-row { margin-top: 11px; align-items: start; }
-    .mass-row label { min-height: 26px; display: flex; align-items: flex-end; margin-bottom: 4px; }
+    .mass-row > div > label { min-height: 26px; display: flex; align-items: center; margin-bottom: 5px; }
+    .ratio-head {
+      min-height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .ratio-head label { margin: 0; white-space: nowrap; }
+    .ratio-head .dop-basis { padding: 2px; gap: 1px; }
+    .ratio-head .dop-basis button { padding: 3px 6px; font-size: 10.5px; white-space: nowrap; }
     .mass-input {
       height: 84px;
       font-size: 28px;
@@ -667,7 +700,7 @@
     }
     .history-filter-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       background: #e7eef6;
       padding: 4px;
@@ -737,6 +770,50 @@
       flex-shrink: 0;
       accent-color: var(--navy);
       cursor: pointer;
+    }
+    .fav-btn {
+      border: 0;
+      background: transparent;
+      padding: 2px 3px;
+      font-size: 17px;
+      line-height: 1;
+      color: #a6b4c4;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s, color 0.12s;
+    }
+    .fav-btn:hover { transform: scale(1.12); }
+    .fav-btn.active { color: #e59c00; }
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #fff7e6;
+      border: 1px solid #f2d394;
+      color: #7c4a03;
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 650;
+    }
+    .edit-banner.active { display: flex; }
+    .edit-banner-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .edit-banner button {
+      border: 0;
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fde8be;
+      color: #6b3f02;
     }
     .summary-table-card {
       background: #f8fbff;
@@ -961,20 +1038,32 @@
           <small>Cathode Material Calculator · Offline</small>
         </div>
       </div>
-      <span class="version-badge">v2.3</span>
+      <button type="button" class="version-badge" id="btn-version-badge" title="업데이트 내역 보기">v2.4</button>
     </header>
 
     <nav role="tablist">
-      <button class="active" data-tab="ts" role="tab">TS</button>
-      <button data-tab="os" role="tab">OS</button>
+      <button class="active" data-tab="os" role="tab">OS</button>
+      <button data-tab="ts" role="tab">TS</button>
       <button data-tab="coat" role="tab">코팅</button>
       <button data-tab="history" role="tab">기록</button>
     </nav>
 
-    <section id="ts" class="active">
+    <section id="ts">
       <div class="card">
+        <div class="edit-banner" id="ts-edit-banner"></div>
         <h2>TS 2단계 소성 계산</h2>
         <div id="ts-input"></div>
+
+        <div class="dop-header">
+          <h3>TS1 도펀트 종류 및 함량 (선택)</h3>
+          <div class="dop-basis" data-basis-group="ts1">
+            <button type="button" class="active" data-basis="sub">mol% 치환</button>
+            <button type="button" data-basis="ext">mol% 외첨</button>
+            <button type="button" data-basis="ppm">ppm (wt)</button>
+          </div>
+        </div>
+        <div id="ts1-dops"></div>
+        <button type="button" class="btn secondary" data-add="ts1">+ TS1 도펀트 추가</button>
 
         <div id="ts1-output"></div>
 
@@ -1003,8 +1092,9 @@
       </div>
     </section>
 
-    <section id="os">
+    <section id="os" class="active">
       <div class="card">
+        <div class="edit-banner" id="os-edit-banner"></div>
         <h2>OS 양극재 소성 계산</h2>
         <div id="os-input"></div>
         <div class="dop-header">
@@ -1023,6 +1113,7 @@
 
     <section id="coat">
       <div class="card">
+        <div class="edit-banner" id="coat-edit-banner"></div>
         <h2>코팅 소성 계산</h2>
 
         <div class="coat-mode-bar" id="coat-mode-bar">
@@ -1107,8 +1198,9 @@
         </div>
         <div class="history-filter-bar" id="history-filter-bar" role="tablist">
           <button type="button" class="active" data-history-filter="all">전체</button>
-          <button type="button" data-history-filter="ts">TS</button>
+          <button type="button" data-history-filter="fav">★</button>
           <button type="button" data-history-filter="os">OS</button>
+          <button type="button" data-history-filter="ts">TS</button>
           <button type="button" data-history-filter="coat">코팅</button>
         </div>
         <div id="history-select-bar" class="history-select-bar" style="display:none;">
@@ -1135,6 +1227,22 @@
       <div class="modal-actions">
         <button type="button" class="modal-cancel" id="modal-cancel">취소</button>
         <button type="button" class="modal-confirm" id="modal-confirm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="changelog-backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
+      <h3 id="changelog-title">NCM Calc Pro v2.4 업데이트</h3>
+      <ul class="changelog-list">
+        <li><strong>TS1 도펀트 투입 지원:</strong> TS1 단계에서도 도펀트(mol% 치환·외첨·ppm)를 추가해 리튬 원료·도펀트 투입량과 예상 1차 소성 질량을 함께 계산합니다.</li>
+        <li><strong>Li/Me 계산 기준 토글:</strong> TS·OS 탭의 Li/Me 우측 토글로 전체 금속 기준(기본)과 NCM 원소 기준을 바로 전환할 수 있습니다.</li>
+        <li><strong>기록 즐겨찾기:</strong> 기록 탭에서 ☆/★ 버튼으로 주요 실험을 상단에 고정하고 ★ 필터로 모아 볼 수 있습니다.</li>
+        <li><strong>저장된 기록 수정:</strong> 기록의 「수정」 버튼으로 조건이나 이름을 변경해 기존 기록에 바로 덮어쓸 수 있습니다.</li>
+      </ul>
+      <div class="changelog-foot">
+        <label class="check-row"><input type="checkbox" id="changelog-dont-show"> 다시 보지 않기</label>
+        <button type="button" class="modal-confirm" id="changelog-close" style="border:0;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">확인</button>
       </div>
     </div>
   </div>
@@ -1330,10 +1438,12 @@
     });
 
     const state = {
+      ts1: [],
       ts: [],
       os: [],
       inputMode: { ts: 'wheel', os: 'wheel' },
-      dopBasis: { ts: 'sub', os: 'sub' },
+      dopBasis: { ts1: 'sub', ts: 'sub', os: 'sub' },
+      liMeBasis: { ts: 'total', os: 'total' },
       coatMode: 'ppm',
       coatData: {
         ppm: createCoatState(),
@@ -1344,6 +1454,30 @@
     const curCoat = () => state.coatData[state.coatMode];
     const copies = { ts: '', os: '', coat: '' };
     let lastTs1Calcined = null;
+    let editingRecord = null;
+
+    function renderEditBanners() {
+      ['ts', 'os', 'coat'].forEach(tab => {
+        const el = $(tab + '-edit-banner');
+        if (!el) return;
+        if (editingRecord && editingRecord.tab === tab) {
+          el.classList.add('active');
+          el.innerHTML = `
+            <span>기록 수정 중 · ${escapeHtml(editingRecord.name)}</span>
+            <span class="edit-banner-actions">
+              <button type="button" data-cancel-edit="1">수정 취소</button>
+            </span>
+          `;
+        } else {
+          el.classList.remove('active');
+          el.innerHTML = '';
+        }
+      });
+    }
+
+    function saveBtnLabel(k) {
+      return (editingRecord && editingRecord.tab === k) ? '수정 내용 저장' : '기록 저장';
+    }
 
     /* Toast & Modal helpers */
     let toastTimer = null;
@@ -1463,7 +1597,13 @@
               <input class="mass-input" id="${k}-mass" type="number" min="0" step="any" value="" placeholder="질량 입력" inputmode="decimal">
             </div>
             <div>
-              <label>${k === 'os' ? '최종 목표 Li/Me' : 'Li/Me ratio (TS1)'}</label>
+              <div class="ratio-head">
+                <label id="${k}-ratio-label">Li/Me</label>
+                <div class="dop-basis" data-lime-group="${k}">
+                  <button type="button" class="active" data-lime-basis="total" title="전체 금속 (도펀트 포함)">전체</button>
+                  <button type="button" data-lime-basis="ncm" title="NCM 원소 기준">NCM</button>
+                </div>
+              </div>
               ${wheelHtml(k + '-ratio', 0.90, 1.30, 0.01, 1.05, 2)}
             </div>
           </div>
@@ -1647,42 +1787,144 @@
       const today = new Date().toLocaleDateString('ko-KR');
       const copyBlocks = [];
 
+      const liMeMode = state.liMeBasis.ts;
+      const dop1 = getDops('ts1');
+      const dop2Preview = getDops('ts');
+
+      /* Compute TS1 M-site average atomic weight & metal ratio (nTotal1 / nNCM) */
+      let ts1AvgMM = b.mm;
+      let ts1MetalFactor = 1;
+      if (dop1 && dop1.rows.length) {
+        if (dop1.basis === 'sub') {
+          ts1MetalFactor = 1 / (1 - dop1.d);
+          ts1AvgMM = (1 - dop1.d) * b.mm + dop1.rows.reduce((s, x) => s + (x.pct / 100) * aw[x.el], 0);
+        } else if (dop1.basis === 'ext') {
+          ts1MetalFactor = 1 + dop1.rows.reduce((s, x) => s + x.pct / 100, 0);
+          ts1AvgMM = (b.mm + dop1.rows.reduce((s, x) => s + (x.pct / 100) * aw[x.el], 0)) / ts1MetalFactor;
+        } else {
+          const baseUnit = b.mm + b.r * aw.Li + 2 * aw.O;
+          const dopMolsPerBase = dop1.rows.map(x => ({ el: x.el, n: (baseUnit * (x.pct / 1e6)) / aw[x.el] }));
+          ts1MetalFactor = 1 + dopMolsPerBase.reduce((s, x) => s + x.n, 0);
+          ts1AvgMM = (b.mm + dopMolsPerBase.reduce((s, x) => s + x.n * aw[x.el], 0)) / ts1MetalFactor;
+        }
+      }
+
+      /* Compute TS2 metal factor relative to TS1 metal (nTotalFinal / nTotal1) for 'total' Li/Me mode */
+      let ts2MetalFactor = 1;
+      if (dop2Preview && dop2Preview.rows.length) {
+        if (dop2Preview.basis === 'sub') {
+          ts2MetalFactor = 1 / (1 - dop2Preview.d);
+        } else if (dop2Preview.basis === 'ext') {
+          ts2MetalFactor = 1 + dop2Preview.rows.reduce((s, x) => s + x.pct / 100, 0);
+        } else {
+          const approxUnit = ts1AvgMM + b.r * aw.Li + 2 * aw.O;
+          ts2MetalFactor = 1 + dop2Preview.rows.reduce((s, x) => s + (approxUnit * (x.pct / 1e6)) / aw[x.el], 0);
+        }
+      }
+
+      /* Effective Li per TS1 total metal (nLi_TS1 / nTotal1) */
+      let liPerM1;
+      if (liMeMode === 'ncm') {
+        liPerM1 = b.r / ts1MetalFactor;
+      } else {
+        /* 'total': include TS1 dopants, and also TS2 dopants unless extraLi is checked for TS2 */
+        liPerM1 = b.extraLi ? b.r : b.r * ts2MetalFactor;
+      }
+
       const rawTs1 = $('ts-mass').value.trim();
       if (rawTs1 === '') {
-        $('ts1-output').innerHTML = '<div class="empty-state">TS1 전구체 질량(g)을 입력하면 리튬 원료 투입량이 계산됩니다.</div>';
+        $('ts1-output').innerHTML = '<div class="empty-state">TS1 전구체 질량(g)을 입력하면 리튬 원료 및 TS1 도펀트 투입량이 계산됩니다.</div>';
       } else {
         const m1 = Number(rawTs1);
         if (!Number.isFinite(m1) || m1 <= 0) {
           $('ts1-output').innerHTML = '<div class="error">TS1 전구체 질량은 0보다 큰 숫자로 입력해 주세요.</div>';
+        } else if (!dop1) {
+          $('ts1-output').innerHTML = '<div class="error">TS1 도펀트 입력값을 확인해 주세요. (음수 불가, 치환 총량 100 mol% 미만)</div>';
         } else {
-          const mol = m1 / b.hydroxide;
-          const nLi = mol * b.r;
+          const { rows: rows1, incompleteCount: inc1, basis: basis1 } = dop1;
+          const warn1 = inc1 > 0 ? `미입력 TS1 도펀트 행 ${inc1}개가 있어 완료된 항목만 계산했습니다.` : '';
+          const unit1 = basisUnitLabel(basis1);
+          const pctDec1 = basis1 === 'ppm' ? 0 : 3;
+
+          const nBase1 = m1 / b.hydroxide;
+          let nTotal1 = nBase1;
+          let weights1 = [];
+
+          if (basis1 === 'sub') {
+            nTotal1 = nBase1 / (1 - dop1.d);
+            weights1 = rows1.map(x => {
+              const nDop = nTotal1 * (x.pct / 100);
+              return { ...x, nDop, g: (nDop / x.atoms) * x.mw };
+            });
+          } else if (basis1 === 'ext') {
+            weights1 = rows1.map(x => {
+              const nDop = nBase1 * (x.pct / 100);
+              return { ...x, nDop, g: (nDop / x.atoms) * x.mw };
+            });
+            nTotal1 = nBase1 + weights1.reduce((s, x) => s + x.nDop, 0);
+          } else {
+            const baseCalc1 = nBase1 * (b.mm + b.r * aw.Li + 2 * aw.O);
+            weights1 = rows1.map(x => {
+              const nDop = (baseCalc1 * (x.pct / 1e6)) / aw[x.el];
+              return { ...x, nDop, g: (nDop / x.atoms) * x.mw };
+            });
+            nTotal1 = nBase1 + weights1.reduce((s, x) => s + x.nDop, 0);
+          }
+
+          const nLi = nTotal1 * liPerM1;
           const liMass = calcLiRawMass(nLi, b);
-          const calcined = mol * (b.mm + b.r * aw.Li + 2 * aw.O);
-          const totalMix = m1 + liMass;
+          const dopRawTotal1 = weights1.reduce((s, x) => s + x.g, 0);
+          const totalDopMol1 = weights1.reduce((s, x) => s + x.nDop, 0);
+          const dopMolPct1 = nTotal1 > 0 ? (totalDopMol1 / nTotal1) * 100 : 0;
+          const metalMass1 = nBase1 * b.mm + weights1.reduce((s, x) => s + x.nDop * aw[x.el], 0);
+          const calcined = metalMass1 + nLi * aw.Li + 2 * aw.O * nTotal1;
+          const totalMix = m1 + liMass + dopRawTotal1;
+          const ts1LiOverNcm = nLi / nBase1;
 
           lastTs1Calcined = roundClean(calcined, 2);
           applyBtn.textContent = `TS1 예상값(${fmt(lastTs1Calcined, 2)} g) 적용`;
           applyBtn.style.display = 'inline-block';
 
+          const ts1Prominent = weights1.length
+            ? `<div class="highlight-dose"><span>${b.liSrcName}</span><strong>${fmt(liMass, 4)} g</strong></div>${highlightDopants(weights1, basis1)}`
+            : `<div class="big">${fmt(liMass, 4)} g</div>`;
+
+          const ts1Lines = [
+            ['전구체 분자량', `${fmt(b.hydroxide, 3)} g/mol`],
+            ...(weights1.length || (liMeMode === 'total' && ts2MetalFactor > 1 && !b.extraLi) ? [
+              ['TS1 시점 Li/NCM · Li/Me(TS1)', `${fmt(ts1LiOverNcm, 4)} · ${fmt(liPerM1, 4)}`]
+            ] : []),
+            ...(weights1.length ? [
+              ['TS1 도펀트 총량 (M-site 기준)', `${fmt(dopMolPct1, 3)} mol%`],
+              ['TS1 도펀트 원료 총량', `${fmt(dopRawTotal1, 4)} g`]
+            ] : []),
+            ['TS1 총 혼합 질량', `${fmt(totalMix, 2)} g`],
+            ['예상 1차 소성 후 질량', `${fmt(calcined, 2)} g`]
+          ];
+
+          const modeDesc1 = liMeMode === 'ncm'
+            ? 'NCM 원소(Ni+Co+Mn) 기준으로 Li 투입량을 산출했습니다.'
+            : (ts2MetalFactor > 1 && !b.extraLi
+              ? 'TS1·TS2 전체 도펀트를 반영해 최종 Li/Me가 목표값이 되도록 TS1 Li를 선반영했습니다.'
+              : 'TS1 도펀트를 포함한 전체 금속 기준으로 Li 투입량을 산출했습니다.');
+
           $('ts1-output').innerHTML = `
             <div class="result">
-              <div class="hint" style="margin:0 0 6px;">TS1 ${b.liSrcName} 필요량</div>
-              <div class="big">${fmt(liMass, 4)} g</div>
+              <div class="hint" style="margin:0 0 6px;">${weights1.length ? `TS1 ${b.liSrcName} 및 도펀트 투입량` : `TS1 ${b.liSrcName} 필요량`}</div>
+              ${ts1Prominent}
             </div>
-            ${linesHtml([
-              ['전구체 분자량', `${fmt(b.hydroxide, 3)} g/mol`],
-              ['TS1 총 혼합 질량', `${fmt(totalMix, 2)} g`],
-              ['예상 1차 소성 후 질량', `${fmt(calcined, 2)} g`]
-            ])}
-            <p class="hint">소성 후 질량은 명목상 LiᵣMO₂ 기준 이론값입니다.</p>
+            ${linesHtml(ts1Lines)}
+            ${warn1 ? `<div class="warn-inline">${warn1}</div>` : ''}
+            <p class="hint">${modeDesc1}</p>
           `;
 
-          copyBlocks.push([
-            `TS1 | NCM ${ratio} / Li/Me ${b.r} / 전구체 ${m1} g`,
+          const ts1Copy = [
+            `TS1 (${liMeMode === 'ncm' ? 'NCM 기준' : '전체 금속 기준'}${weights1.length ? ` · ${basis1 === 'sub' ? 'mol% 치환' : basis1 === 'ext' ? 'mol% 외첨' : 'ppm wt'}` : ''}) | NCM ${ratio} / Li/Me ${b.r} / 전구체 ${m1} g`,
             `${b.liSrcName}: ${fmt(liMass, 4)} g`,
+            ...weights1.map(x => `${x.el} ${x.raw} (${fmt(x.pct, pctDec1)} ${unit1}): ${fmt(x.g, 4)} g`),
             `총 혼합 질량: ${fmt(totalMix, 2)} g / 예상 소성 질량: ${fmt(calcined, 2)} g`
-          ].join('\n'));
+          ];
+          copyBlocks.push(ts1Copy.join('\n'));
         }
       }
 
@@ -1702,9 +1944,9 @@
           const unit = basisUnitLabel(basis);
           const pctDec = basis === 'ppm' ? 0 : 3;
 
-          const ts1Unit = b.mm + b.r * aw.Li + 2 * aw.O;
+          const ts1Unit = ts1AvgMM + liPerM1 * aw.Li + 2 * aw.O;
           const nBase = m2 / ts1Unit;
-          const nLiTs1 = nBase * b.r;
+          const nLiTs1 = nBase * liPerM1;
           let nTotal = nBase;
           let weights = [];
 
@@ -1735,7 +1977,9 @@
           const totalDopMol = weights.reduce((s, x) => s + x.nDop, 0);
           const dopMolPct = nTotal > 0 ? (totalDopMol / nTotal) * 100 : 0;
           const dopRawTotal = weights.reduce((s, x) => s + x.g, 0);
-          const liFinal = nLiTs1 / nTotal;
+          const liFinalTotal = nLiTs1 / nTotal;
+          const nNcmFromM2 = nBase / ts1MetalFactor;
+          const liFinalNcm = nNcmFromM2 > 0 ? nLiTs1 / nNcmFromM2 : liFinalTotal;
           const nLiExtra = Math.max(0, b.r * nTotal - nLiTs1);
           const extraLiMass = b.extraLi ? calcLiRawMass(nLiExtra, b) : 0;
           const totalMix2 = m2 + dopRawTotal + extraLiMass;
@@ -1750,13 +1994,14 @@
               ${prominent}
             </div>
             ${linesHtml([
-              ['최종 Li/Me ratio', b.extraLi ? `${fmt(b.r, 4)} (보정 후)` : fmt(liFinal, 4)],
-              ['도펀트 총량 (M-site 기준)', `${fmt(dopMolPct, 3)} mol%`],
-              ['도펀트 원료 총량', `${fmt(dopRawTotal, 4)} g`],
+              ['최종 Li/Me (전체 금속 기준)', b.extraLi && extraLiMass > 0 ? `${fmt(b.r, 4)} (보정 후)` : fmt(liFinalTotal, 4)],
+              ['최종 Li/NCM (NCM 기준)', b.extraLi && extraLiMass > 0 ? fmt((nLiTs1 + nLiExtra) / nNcmFromM2, 4) : fmt(liFinalNcm, 4)],
+              ['TS2 도펀트 총량 (M-site 기준)', `${fmt(dopMolPct, 3)} mol%`],
+              ['TS2 도펀트 원료 총량', `${fmt(dopRawTotal, 4)} g`],
               ['TS2 총 혼합 질량', `${fmt(totalMix2, 2)} g`]
             ])}
             ${warn ? `<div class="warn-inline">${warn}</div>` : ''}
-            <p class="hint">TS1 가소성품은 명목상 LiᵣMO₂로 가정해 NCM 금속 몰수를 역산합니다.${basis === 'ppm' ? ' ppm은 가소성품 질량 대비 원소 질량 기준입니다.' : ''}</p>
+            <p class="hint">TS1 가소성품은 명목상 LiᵣMO₂로 가정해 금속 몰수를 역산합니다.${basis === 'ppm' ? ' ppm은 가소성품 질량 대비 원소 질량 기준입니다.' : ''}</p>
           `;
 
           const ts2Lines = [
@@ -1764,7 +2009,7 @@
             ...weights.map(x => `${x.el} ${x.raw} (${fmt(x.pct, pctDec)} ${unit}): ${fmt(x.g, 4)} g`)
           ];
           if (b.extraLi && extraLiMass > 0) ts2Lines.push(`추가 ${b.liSrcName}: ${fmt(extraLiMass, 4)} g`);
-          ts2Lines.push(`최종 Li/Me: ${b.extraLi ? fmt(b.r, 4) : fmt(liFinal, 4)} / 총 혼합: ${fmt(totalMix2, 2)} g`);
+          ts2Lines.push(`최종 Li/Me(전체): ${b.extraLi && extraLiMass > 0 ? fmt(b.r, 4) : fmt(liFinalTotal, 4)} / Li/NCM: ${fmt(liFinalNcm, 4)} / 총 혼합: ${fmt(totalMix2, 2)} g`);
           copyBlocks.push(ts2Lines.join('\n'));
         }
       }
@@ -1774,7 +2019,7 @@
         $('ts-actions').innerHTML = `
           <div class="action-row">
             <button type="button" class="btn" data-copy="ts">계산 결과 복사</button>
-            <button type="button" class="btn secondary" data-save="ts">기록 저장</button>
+            <button type="button" class="btn secondary" data-save="ts">${saveBtnLabel('ts')}</button>
           </div>
         `;
       } else {
@@ -1841,7 +2086,8 @@
         nTotal = nBase + weights.reduce((s, x) => s + x.nDop, 0);
       }
 
-      const nLi = nTotal * b.r;
+      const liMeMode = state.liMeBasis.os;
+      const nLi = (liMeMode === 'ncm' ? nBase : nTotal) * b.r;
       const liMass = calcLiRawMass(nLi, b);
       const dopRawTotal = weights.reduce((s, x) => s + x.g, 0);
       const totalDopMol = weights.reduce((s, x) => s + x.nDop, 0);
@@ -1849,12 +2095,15 @@
       const metalMass = nBase * b.mm + weights.reduce((s, x) => s + x.nDop * aw[x.el], 0);
       const calcined = metalMass + nLi * aw.Li + 2 * aw.O * nTotal;
       const totalMix = m + liMass + dopRawTotal;
+      const actualLiTotal = nTotal > 0 ? nLi / nTotal : b.r;
+      const actualLiNcm = nBase > 0 ? nLi / nBase : b.r;
 
       copies.os = [
         `${today}`,
-        `OS (${basis === 'sub' ? 'mol% 치환' : basis === 'ext' ? 'mol% 외첨' : 'ppm wt'}) | NCM ${ratio} / Li/Me ${b.r} / 전구체 ${m} g`,
+        `OS (${liMeMode === 'ncm' ? 'NCM 기준' : '전체 금속 기준'} · ${basis === 'sub' ? 'mol% 치환' : basis === 'ext' ? 'mol% 외첨' : 'ppm wt'}) | NCM ${ratio} / Li/Me ${b.r} / 전구체 ${m} g`,
         `${b.liSrcName}: ${fmt(liMass, 4)} g`,
         ...weights.map(x => `${x.el} ${x.raw} (${fmt(x.pct, pctDec)} ${unit}): ${fmt(x.g, 4)} g`),
+        `최종 Li/Me(전체): ${fmt(actualLiTotal, 4)} / Li/NCM: ${fmt(actualLiNcm, 4)}`,
         `총 혼합 질량: ${fmt(totalMix, 2)} g`,
         `예상 소성 후 질량: ${fmt(calcined, 2)} g`
       ].join('\n');
@@ -1866,16 +2115,17 @@
           ${highlightDopants(weights, basis)}
         </div>
         ${linesHtml([
+          ['최종 Li/Me (전체 금속) · Li/NCM', `${fmt(actualLiTotal, 4)} · ${fmt(actualLiNcm, 4)}`],
           ['총 도펀트 함량 (M-site 기준)', `${fmt(dopMolPct, 3)} mol%`],
           ['도펀트 원료 총량', `${fmt(dopRawTotal, 4)} g`],
           ['총 혼합 질량', `${fmt(totalMix, 2)} g`],
           ['예상 소성 후 질량', `${fmt(calcined, 2)} g`]
         ])}
         ${warn ? `<div class="warn-inline">${warn}</div>` : ''}
-        <p class="hint">소성 후 질량은 명목상 LiᵣM총O₂ 이론값입니다.${basis === 'ppm' ? ' ppm은 도핑 전 예상 소성 후 NCM 질량 대비 원소 질량 기준입니다.' : ''}</p>
+        <p class="hint">${liMeMode === 'ncm' ? 'NCM 원소(Ni+Co+Mn) 기준으로 Li 투입량을 산출했습니다.' : '도펀트를 포함한 전체 금속 기준으로 최종 Li/Me를 산출했습니다.'}${basis === 'ppm' ? ' ppm은 도핑 전 예상 소성 후 NCM 질량 대비 원소 질량 기준입니다.' : ''}</p>
         <div class="action-row">
           <button type="button" class="btn" data-copy="os">계산 결과 복사</button>
-          <button type="button" class="btn secondary" data-save="os">기록 저장</button>
+          <button type="button" class="btn secondary" data-save="os">${saveBtnLabel('os')}</button>
         </div>
       `;
     }
@@ -2178,7 +2428,7 @@
         <p class="hint">wt% 기준은 ${cd.denom === 'ext' ? '양극재 대비 외첨(복합상/양극재)' : '최종 총질량(복합상/(양극재+복합상))'}입니다.</p>
         <div class="action-row">
           <button type="button" class="btn" data-copy="coat">계산 결과 복사</button>
-          <button type="button" class="btn secondary" data-save="coat">기록 저장</button>
+          <button type="button" class="btn secondary" data-save="coat">${saveBtnLabel('coat')}</button>
         </div>
       `;
     }
@@ -2374,13 +2624,13 @@
         <p class="hint">wt% 환산은 ${denom === 'ext' ? '양극재 대비 외첨(코팅상/양극재)' : '최종 총질량(코팅상/(양극재+코팅상))'} 기준입니다.</p>
         <div class="action-row">
           <button type="button" class="btn" data-copy="coat">계산 결과 복사</button>
-          <button type="button" class="btn secondary" data-save="coat">기록 저장</button>
+          <button type="button" class="btn secondary" data-save="coat">${saveBtnLabel('coat')}</button>
         </div>
       `;
     }
 
     function calc(k) {
-      if (k === 'ts') calcTs();
+      if (k === 'ts' || k === 'ts1') calcTs();
       else if (k === 'os') calcOs();
       else if (k === 'coat') calcCoat();
     }
@@ -2560,8 +2810,13 @@
         ts2Mass: k === 'ts' ? $('ts-ts2-mass').value : '',
         liSrc: $(k + '-li-src').value,
         extraLi: k === 'ts' ? Boolean($('ts-extra-li')?.checked) : false,
+        liMeBasis: state.liMeBasis[k],
         dopBasis: state.dopBasis[k],
         dopants: state[k].map(d => ({ ...d })),
+        ...(k === 'ts' ? {
+          ts1DopBasis: state.dopBasis.ts1,
+          ts1Dopants: state.ts1.map(d => ({ ...d }))
+        } : {}),
         result: copies[k]
       };
     }
@@ -2572,8 +2827,11 @@
         return;
       }
       const d = capture(k);
+      const isEditing = Boolean(editingRecord && editingRecord.tab === k);
       let defaultName;
-      if (k === 'coat') {
+      if (isEditing) {
+        defaultName = editingRecord.name;
+      } else if (k === 'coat') {
         if (state.coatMode === 'multi') {
           const els = curCoat().elements.filter(c => c.el && c.stoich !== '').map(c => c.el).join('-');
           defaultName = `복합상(${els || '코팅'}) · ${d.mass}g`;
@@ -2585,11 +2843,11 @@
         defaultName = `NCM${d.ni}${d.co}${d.mn} · ${k.toUpperCase()}`;
       }
       const name = await openModal({
-        title: '실험 기록 저장',
-        desc: '기록 목록에 표시될 이름을 입력해 주세요.',
+        title: isEditing ? '실험 기록 수정 저장' : '실험 기록 저장',
+        desc: isEditing ? '수정된 조건과 결과를 기존 기록에 덮어씁니다. 이름도 변경할 수 있습니다.' : '기록 목록에 표시될 이름을 입력해 주세요.',
         showInput: true,
         defaultValue: defaultName,
-        confirmText: '저장'
+        confirmText: isEditing ? '수정 저장' : '저장'
       });
       if (name === null) return;
       const trimmed = name.trim();
@@ -2598,8 +2856,31 @@
         return;
       }
       const records = readHistory();
+      if (isEditing) {
+        const idx = records.findIndex(r => r.id === editingRecord.id);
+        if (idx !== -1) {
+          records[idx] = {
+            ...d,
+            id: records[idx].id,
+            favorite: Boolean(records[idx].favorite),
+            name: trimmed,
+            savedAt: new Date().toISOString()
+          };
+          if (writeHistory(records)) {
+            editingRecord = null;
+            renderEditBanners();
+            calc(k);
+            renderHistory();
+            showToast('실험 기록이 수정되었습니다.');
+          }
+          return;
+        }
+        editingRecord = null;
+        renderEditBanners();
+      }
       records.unshift({
         id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+        favorite: false,
         name: trimmed,
         savedAt: new Date().toISOString(),
         ...d
@@ -2630,20 +2911,40 @@
       return 'ts';
     }
 
+    function sortWithFavorites(records) {
+      return [...records].sort((a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)));
+    }
+
     function getFilteredHistory(records) {
-      if (historyFilter === 'all') return records;
-      return records.filter(r => getRecordCategory(r) === historyFilter);
+      let list = records;
+      if (historyFilter === 'fav') list = records.filter(r => Boolean(r.favorite));
+      else if (historyFilter !== 'all') list = records.filter(r => getRecordCategory(r) === historyFilter);
+      return sortWithFavorites(list);
     }
 
     function updateHistoryFilterBar(records) {
-      const counts = { all: records.length, ts: 0, os: 0, coat: 0 };
-      records.forEach(r => { counts[getRecordCategory(r)]++; });
-      const labels = { all: '전체', ts: 'TS', os: 'OS', coat: '코팅' };
+      const counts = { all: records.length, fav: 0, ts: 0, os: 0, coat: 0 };
+      records.forEach(r => {
+        if (r.favorite) counts.fav++;
+        counts[getRecordCategory(r)]++;
+      });
+      const labels = { all: '전체', fav: '★', ts: 'TS', os: 'OS', coat: '코팅' };
       document.querySelectorAll('#history-filter-bar button').forEach(btn => {
         const f = btn.dataset.historyFilter;
         btn.classList.toggle('active', f === historyFilter);
-        btn.textContent = counts[f] ? `${labels[f]} (${counts[f]})` : labels[f];
+        btn.textContent = counts[f] ? `${labels[f]}(${counts[f]})` : labels[f];
       });
+    }
+
+    function toggleFavorite(id) {
+      const records = readHistory();
+      const target = records.find(r => r.id === id);
+      if (!target) return;
+      target.favorite = !target.favorite;
+      if (writeHistory(records)) {
+        renderHistory();
+        showToast(target.favorite ? '즐겨찾기에 추가했습니다.' : '즐겨찾기를 해제했습니다.');
+      }
     }
 
     function extractRecordAmounts(r) {
@@ -2777,16 +3078,92 @@
             });
             nTotal = nBase + dopMol;
           }
-          liMass = calcLi(nTotal * ratio);
+          const osLiMeMode = r.liMeBasis || 'total';
+          liMass = calcLi((osLiMeMode === 'ncm' ? nBase : nTotal) * ratio);
         }
       } else {
         /* TS / TS1 / TS2 */
+        const basis1 = r.ts1DopBasis || 'sub';
+        const validDops1 = (r.ts1Dopants || []).filter(d => d.el && d.raw && String(d.pct).trim() !== '').map(d => {
+          const formula = chemicals[d.el]?.find(([n]) => n === d.raw)?.[1];
+          return formula ? { ...d, pct: Number(d.pct), atoms: formula[d.el] || 1, mw: MW(formula) } : null;
+        }).filter(Boolean);
+
+        let ts1AvgMM = mm;
+        if (validDops1.length) {
+          if (basis1 === 'sub') {
+            const dSum1 = validDops1.reduce((s, d) => s + d.pct / 100, 0);
+            if (dSum1 < 1) ts1AvgMM = (1 - dSum1) * mm + validDops1.reduce((s, d) => s + (d.pct / 100) * aw[d.el], 0);
+          } else if (basis1 === 'ext') {
+            const denom = 1 + validDops1.reduce((s, d) => s + d.pct / 100, 0);
+            ts1AvgMM = (mm + validDops1.reduce((s, d) => s + (d.pct / 100) * aw[d.el], 0)) / denom;
+          } else {
+            const baseUnit = mm + ratio * aw.Li + 2 * aw.O;
+            const dMols = validDops1.map(d => ({ el: d.el, n: (baseUnit * (d.pct / 1e6)) / aw[d.el] }));
+            const denom = 1 + dMols.reduce((s, x) => s + x.n, 0);
+            ts1AvgMM = (mm + dMols.reduce((s, x) => s + x.n * aw[x.el], 0)) / denom;
+          }
+        }
+
+        const tsLiMeMode = r.liMeBasis || 'ncm';
+        let ts1Factor = 1;
+        if (validDops1.length) {
+          if (basis1 === 'sub') {
+            const dSum1 = validDops1.reduce((s, d) => s + d.pct / 100, 0);
+            if (dSum1 < 1) ts1Factor = 1 / (1 - dSum1);
+          } else if (basis1 === 'ext') {
+            ts1Factor = 1 + validDops1.reduce((s, d) => s + d.pct / 100, 0);
+          } else {
+            const baseUnit = mm + ratio * aw.Li + 2 * aw.O;
+            ts1Factor = 1 + validDops1.reduce((s, d) => s + (baseUnit * (d.pct / 1e6)) / aw[d.el], 0);
+          }
+        }
+        let ts2Factor = 1;
+        if (validDops.length) {
+          if (basis === 'sub') {
+            const dSum2 = validDops.reduce((s, d) => s + d.pct / 100, 0);
+            if (dSum2 < 1) ts2Factor = 1 / (1 - dSum2);
+          } else if (basis === 'ext') {
+            ts2Factor = 1 + validDops.reduce((s, d) => s + d.pct / 100, 0);
+          } else {
+            const approxUnit = ts1AvgMM + ratio * aw.Li + 2 * aw.O;
+            ts2Factor = 1 + validDops.reduce((s, d) => s + (approxUnit * (d.pct / 1e6)) / aw[d.el], 0);
+          }
+        }
+        const liPerM1 = tsLiMeMode === 'ncm' ? (ratio / ts1Factor) : (r.extraLi ? ratio : ratio * ts2Factor);
+
         let liTotal = 0;
         let hasLi = false;
         if (r.type !== 'ts2' && Number.isFinite(m1) && m1 > 0) {
           baseMass = m1;
           baseNote = '전구체';
-          liTotal += calcLi((m1 / hydroxide) * ratio);
+          const nBase1 = m1 / hydroxide;
+          let nTotal1 = nBase1;
+          if (basis1 === 'sub') {
+            const dSum1 = validDops1.reduce((s, d) => s + d.pct / 100, 0);
+            if (dSum1 < 1) {
+              nTotal1 = nBase1 / (1 - dSum1);
+              validDops1.forEach(d => addMat(d.el, d.raw, (nTotal1 * (d.pct / 100) / d.atoms) * d.mw));
+            }
+          } else if (basis1 === 'ext') {
+            let dopMol1 = 0;
+            validDops1.forEach(d => {
+              const nD = nBase1 * (d.pct / 100);
+              dopMol1 += nD;
+              addMat(d.el, d.raw, (nD / d.atoms) * d.mw);
+            });
+            nTotal1 = nBase1 + dopMol1;
+          } else {
+            const baseCalc1 = nBase1 * (mm + ratio * aw.Li + 2 * aw.O);
+            let dopMol1 = 0;
+            validDops1.forEach(d => {
+              const nD = (baseCalc1 * (d.pct / 1e6)) / aw[d.el];
+              dopMol1 += nD;
+              addMat(d.el, d.raw, (nD / d.atoms) * d.mw);
+            });
+            nTotal1 = nBase1 + dopMol1;
+          }
+          liTotal += calcLi(nTotal1 * liPerM1);
           hasLi = true;
         }
         if (Number.isFinite(m2) && m2 > 0) {
@@ -2796,7 +3173,7 @@
           } else {
             baseNote = `TS2 ${fmt(m2, 2)}g`;
           }
-          const ts1Unit = mm + ratio * aw.Li + 2 * aw.O;
+          const ts1Unit = ts1AvgMM + liPerM1 * aw.Li + 2 * aw.O;
           const nBase = m2 / ts1Unit;
           let nTotal = nBase;
           if (basis === 'sub') {
@@ -2941,6 +3318,7 @@
                 <summary class="history-head">
                   <span class="history-head-left">
                     <input type="checkbox" class="history-check" data-select-id="${escapeHtml(r.id)}" ${checked} aria-label="${escapeHtml(r.name)} 선택">
+                    <button type="button" class="fav-btn ${r.favorite ? 'active' : ''}" data-fav-id="${escapeHtml(r.id)}" aria-label="즐겨찾기">${r.favorite ? '★' : '☆'}</button>
                     <span class="history-title">${escapeHtml(r.name)}</span>
                   </span>
                   <span class="history-head-right">
@@ -2952,6 +3330,7 @@
                   <pre class="history-preview">${escapeHtml(r.result || fallbackPreview)}</pre>
                   <div class="history-actions">
                     ${r.result ? `<button type="button" data-copy-history="${escapeHtml(r.id)}">결과 복사</button>` : ''}
+                    <button type="button" data-edit-id="${escapeHtml(r.id)}">수정</button>
                     <button type="button" data-load-id="${escapeHtml(r.id)}">불러오기</button>
                     <button type="button" class="danger" data-delete-id="${escapeHtml(r.id)}">삭제</button>
                   </div>
@@ -2971,9 +3350,13 @@
       else if (k === 'ts' || k === 'os') requestAnimationFrame(() => activateWheels(k));
     }
 
-    function loadRecord(id) {
+    function loadRecord(id, asEdit = false) {
       const r = readHistory().find(x => x.id === id);
       if (!r) return;
+
+      const targetTab = r.type === 'coat' ? 'coat' : (r.type === 'os' ? 'os' : 'ts');
+      editingRecord = asEdit ? { id: r.id, name: r.name, tab: targetTab } : null;
+      renderEditBanners();
 
       if (r.type === 'coat') {
         state.coatMode = ['ppm', 'phase', 'multi'].includes(r.coatMode) ? r.coatMode : 'ppm';
@@ -2992,11 +3375,11 @@
         }
         openTab('coat');
         syncCoatUiFromState();
-        showToast('코팅 기록을 불러왔습니다.');
+        showToast(asEdit ? '수정 모드로 열었습니다. 변경 후 「수정 내용 저장」을 눌러 주세요.' : '코팅 기록을 불러왔습니다.');
         return;
       }
 
-      const k = r.type === 'os' ? 'os' : 'ts';
+      const k = targetTab;
       const needsDirect = !Number.isInteger(Number(r.ni)) || !Number.isInteger(Number(r.co)) || Number(r.liMe) < 0.90 || Number(r.liMe) > 1.30;
 
       $(k + '-Ni').value = String(r.ni ?? '83');
@@ -3013,12 +3396,23 @@
           $('ts-mass').value = String(r.mass ?? '');
           $('ts-ts2-mass').value = String(r.ts2Mass ?? '');
         }
+        state.dopBasis.ts1 = r.ts1DopBasis || 'sub';
+        document.querySelectorAll('[data-basis-group="ts1"] button').forEach(b => {
+          b.classList.toggle('active', b.dataset.basis === state.dopBasis.ts1);
+        });
+        state.ts1 = (r.ts1Dopants || []).map(d => ({ el: d.el || '', raw: d.raw || '', pct: String(d.pct ?? '') }));
+        renderDops('ts1');
       } else {
         $('os-mass').value = String(r.mass ?? '');
       }
 
       if (r.liSrc && LI_SOURCES[r.liSrc]) $(k + '-li-src').value = r.liSrc;
       if (k === 'ts' && $('ts-extra-li')) $('ts-extra-li').checked = Boolean(r.extraLi);
+
+      state.liMeBasis[k] = r.liMeBasis || 'total';
+      document.querySelectorAll(`[data-lime-group="${k}"] button`).forEach(b => {
+        b.classList.toggle('active', b.dataset.limeBasis === state.liMeBasis[k]);
+      });
 
       state.dopBasis[k] = r.dopBasis || 'sub';
       document.querySelectorAll(`[data-basis-group="${k}"] button`).forEach(b => {
@@ -3034,7 +3428,7 @@
       openTab(k);
       calc(k);
       requestAnimationFrame(() => activateWheels(k));
-      showToast('기록을 불러왔습니다.');
+      showToast(asEdit ? '수정 모드로 열었습니다. 변경 후 「수정 내용 저장」을 눌러 주세요.' : '기록을 불러왔습니다.');
     }
 
     async function deleteRecord(id) {
@@ -3332,6 +3726,15 @@
         calc(k);
         return;
       }
+      if (t.dataset.limeBasis) {
+        const k = t.closest('[data-lime-group]').dataset.limeGroup;
+        state.liMeBasis[k] = t.dataset.limeBasis;
+        document.querySelectorAll(`[data-lime-group="${k}"] button`).forEach(b => {
+          b.classList.toggle('active', b === t);
+        });
+        calc(k);
+        return;
+      }
       if (t.dataset.basis) {
         const k = t.closest('[data-basis-group]').dataset.basisGroup;
         state.dopBasis[k] = t.dataset.basis;
@@ -3360,8 +3763,26 @@
         saveRecord(t.dataset.save);
         return;
       }
+      if (t.dataset.favId) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFavorite(t.dataset.favId);
+        return;
+      }
+      if (t.dataset.editId) {
+        loadRecord(t.dataset.editId, true);
+        return;
+      }
+      if (t.dataset.cancelEdit) {
+        const tab = editingRecord?.tab;
+        editingRecord = null;
+        renderEditBanners();
+        if (tab) calc(tab);
+        showToast('기록 수정을 취소했습니다.');
+        return;
+      }
       if (t.dataset.loadId) {
-        loadRecord(t.dataset.loadId);
+        loadRecord(t.dataset.loadId, false);
         return;
       }
       if (t.dataset.deleteId) {
@@ -3421,7 +3842,36 @@
       if (t.id === 'btn-export-table-csv') { exportTableCSV(); return; }
     });
 
+    /* Changelog Popup */
+    const APP_VERSION = '2.4';
+    const CHANGELOG_KEY = 'ncm-calc-pro-changelog-seen-v';
+
+    function isChangelogDismissed() {
+      try { return localStorage.getItem(CHANGELOG_KEY) === APP_VERSION; }
+      catch (e) { return false; }
+    }
+
+    function openChangelog() {
+      $('changelog-dont-show').checked = isChangelogDismissed();
+      $('changelog-backdrop').classList.add('open');
+    }
+
+    function closeChangelog() {
+      try {
+        if ($('changelog-dont-show').checked) localStorage.setItem(CHANGELOG_KEY, APP_VERSION);
+        else if (localStorage.getItem(CHANGELOG_KEY) === APP_VERSION) localStorage.removeItem(CHANGELOG_KEY);
+      } catch (e) {}
+      $('changelog-backdrop').classList.remove('open');
+    }
+
+    $('btn-version-badge').addEventListener('click', openChangelog);
+    $('changelog-close').addEventListener('click', closeChangelog);
+    $('changelog-backdrop').addEventListener('click', (e) => {
+      if (e.target === $('changelog-backdrop')) closeChangelog();
+    });
+
     /* Init */
+    renderDops('ts1');
     ['ts', 'os'].forEach(k => {
       renderDops(k);
       updatePresetHighlight(k);
@@ -3430,6 +3880,7 @@
     syncCoatUiFromState();
     setupWheels();
     renderHistory();
+    if (!isChangelogDismissed()) openChangelog();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
